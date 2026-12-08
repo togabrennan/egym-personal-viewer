@@ -84,6 +84,9 @@ class MCPToolTests(unittest.TestCase):
         self.fixture['strength'].append(self.strength('Zero', 10, 2))
         self.write()
         self.assertIn('+10.0 kg (—%)', mcp.get_strength(unit='kg'))
+        self.fixture['strength'] += [self.strength('Row', 60, 1), self.strength('Row', 55, 2), self.strength('Row', 60, 3)]
+        self.write()
+        self.assertIn('| Row | 60.0 kg | 2026-07-03 | 60.0 kg | 2026-07-03 |', mcp.get_strength(unit='kg'))
 
     def test_matching_and_chronological_history(self):
         self.write()

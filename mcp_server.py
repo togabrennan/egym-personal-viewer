@@ -255,7 +255,7 @@ def get_strength(machine: str | None = None, unit: Unit = "lb") -> str:
     result = []
     for name, tests in sorted(grouped.items(), key=lambda item: item[1][-1]["one_rep_max_kg"], reverse=True):
         latest = tests[-1]
-        best = max(tests, key=lambda r: r["one_rep_max_kg"])
+        best = max(reversed(tests), key=lambda r: r["one_rep_max_kg"])  # ties: latest
         change = "—"
         if len(tests) > 1:
             prev = tests[-2]["one_rep_max_kg"]

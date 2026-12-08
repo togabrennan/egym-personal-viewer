@@ -453,7 +453,7 @@ function exportMarkdown() {
       const first = arr[0];
       const latest = arr[arr.length - 1];
       let best = first;
-      for (const s of arr) if (s.one_rep_max_kg > best.one_rep_max_kg) best = s;
+      for (const s of arr) if (s.one_rep_max_kg >= best.one_rep_max_kg) best = s;
       let change = "—";
       if (arr.length >= 2) {
         const deltaKg = latest.one_rep_max_kg - first.one_rep_max_kg;
@@ -747,12 +747,12 @@ async function load() {
         : null;
       progress = amount_diff_kg > 0 ? "up" : amount_diff_kg < 0 ? "down" : "same";
     }
-    // All-time peak across the history. Ties keep the earliest reading — the
-    // date a ceiling was first reached is the interesting one.
+    // All-time peak across the history. Ties keep the latest reading, so matching
+    // an old record dates it to today rather than to when it was first set.
     let best = null;
     for (const s of arr) {
       if (s.one_rep_max_kg == null) continue;
-      if (!best || s.one_rep_max_kg > best.one_rep_max_kg) best = s;
+      if (!best || s.one_rep_max_kg >= best.one_rep_max_kg) best = s;
     }
     STRENGTH_BY_MACHINE[k] = {
       ...latest,
@@ -1115,20 +1115,21 @@ function renderStrengthPRs() {
       ? `<span style="color:${color}">${arrow} ${kgDelta > 0 ? "+" : ""}${fmt(convert(kgDelta), 1)} ${unitLabel()}</span>`
         + ` <span style="color:${color}; opacity:.75; font-size:11px">${pct > 0 ? "+" : ""}${fmt(pct, 1)}%</span>`
       : `<span class="muted">—</span>`;
-    // All-time peak, with the date it was first hit. "· current" marks a machine
-    // sitting at its peak right now, so the repeated number doesn't read as a bug.
+    // All-time peak, with the date it was last hit.
     const bestKg = s.best_one_rep_max_kg;
     const best = bestKg != null
       ? `<strong>${fmt(convert(bestKg), 0)} ${unitLabel()}</strong>`
-        + ` <span class="muted" style="font-size:11px">${fmtDate(s.best_measured_at)}`
-        + `${bestKg === current ? " · current" : ""}</span>`
+        + ` <span class="muted" style="font-size:11px">${fmtDate(s.best_measured_at)}</span>`
       : "";
-    // Sitting under the all-time max reads as orange, however good this cycle's trend looks.
+    // Sitting under the all-time max reads as orange, however good this cycle's trend looks;
+    // matching or beating it earns a 💪.
     const offPeak = bestKg != null && current != null && current < bestKg;
+    const atPeak = bestKg != null && current != null && current === bestKg;
     const stale = latestTest && s.measured_at && dayKey(s.measured_at) !== dayKey(latestTest);
     const curCell = (offPeak
       ? `<strong style="color:var(--warn)" title="Below all-time max">${fmt(convert(current), 0)} ${unitLabel()}</strong>`
       : `<strong>${fmt(convert(current), 0)} ${unitLabel()}</strong>`)
+      + (atPeak ? ` <span title="Personal record" aria-label="Personal record">💪</span>` : "")
       + (stale ? ` <span class="muted" style="font-size:11px">${fmtDate(s.measured_at)}</span>` : "");
     return `<tr>
       <td>${s.exercise_name || ""}</td>

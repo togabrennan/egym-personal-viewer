@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `egym.op.env` — 1Password `op://` references for loading credentials
   with `op run --env-file egym.op.env -- python3 serve.py`, so no secrets
   are stored on disk.
+- 💪 next to a machine's current 1RM in the strength table when it matches or
+  beats the all-time max.
+
+### Changed
+- All-time max dates a tie to the most recent test that hit it, not the first
+  (viewer, Markdown export, and MCP `get_strength`).
 
 ## [0.1.0] - 2026-04-20
 
